@@ -1,4 +1,4 @@
-const path_constant="C:\\moddev";
+const path_constant="/mnt/c/moddev";
 var genpath=path_constant;
 var exitBool=false;
 const tools=["pickaxe","shovel","axe","hoe"];
@@ -31,15 +31,19 @@ function ask(message,fun,call){
 }
 function fileExists(path){
     const fs = require("fs");
-    return fs.existsSync(path);
+    let a=fs.existsSync(path);
+    if(!a){
+        console.log(path+"は存在しません！");
+    }
+    return a;
 }
 function apro(e){
     data.projectname=e;
-    genpath+="\\"+e;
+    genpath+="/"+e;
 }
 function abro(e){
-    const A=fileExists(genpath+"\\src\\main\\resources\\assets\\"+data.projectname+"\\textures\\blocks\\"+e+".png");
-    const B=fileExists(genpath+"\\src\\main\\resources\\assets\\"+data.projectname+"\\blockstates\\"+e+".json");
+    const A=fileExists(genpath+"/src/main/resources/assets/"+data.projectname+"/textures/block/"+e+".png");
+    const B=fileExists(genpath+"/src/main/resources/assets/"+data.projectname+"/blockstates/"+e+".json");
     if(A && !B){
     data.block=e;
     }
@@ -57,7 +61,7 @@ function tlro(e){
         console.log("存在しないツールタグです！");
         console.log("使用可能: "+tools.toString());
     }else{
-        if(fileExits(genpath+"\\src\\main\\resources\\data\\minecraft\\tags\\blocks\\mineable\\"+e+".json")){
+        if(fileExists(genpath+"/src/main/resources/data/minecraft/tags/blocks/mineable/"+e+".json")){
             data.match_tools+=e;
         }else{
             exitBool=true;
@@ -67,7 +71,7 @@ function tlro(e){
 }
 function generate(data){
     const fs=require("fs");
-    fs.writeFileSync(genpath+"\\src\\main\\resources\\assets\\"+data.projectname+"\\blockstates\\"+data.block+".json",
+    fs.writeFileSync(genpath+"/src/main/resources/assets/"+data.projectname+"/blockstates/"+data.block+".json",
 `{
   "variants": {
     "": {
@@ -75,18 +79,18 @@ function generate(data){
     }
   }
 }`);
-    fs.writeFileSync(genpath+"\\src\\main\\resources\\assets\\"+data.projectname+"\\models\\block\\"+data.block+".json",
+    fs.writeFileSync(genpath+"/src/main/resources/assets/"+data.projectname+"/models/block/"+data.block+".json",
 `{
   "parent": "minecraft:block/cube_all",
   "textures": {
     "all": "${data.projectname}:block/${data.block}"
   }
 }`);
-    fs.writeFileSync(genpath+"\\src\\main\\resources\\assets\\"+data.projectname+"\\models\\item\\"+data.block+".json",
+    fs.writeFileSync(genpath+"/src/main/resources/assets/"+data.projectname+"/models/item/"+data.block+".json",
 `{
   "parent": "${data.projectname}:block/${data.block}"
 }`);
-    fs.writeFileSync(genpath+"\\src\\main\\resources\\data\\"+data.projectname+"\\loot_tables\\blocks\\"+data.block+".json",
+    fs.writeFileSync(genpath+"/src/main/resources/data/"+data.projectname+"/loot_tables/blocks/"+data.block+".json",
 `{
   "type": "minecraft:block",
   "pools": [
@@ -108,11 +112,11 @@ function generate(data){
   ],
   "random_sequence": "${data.projectname}:blocks/${data.block}"
 }`);
-    const text=fs.readFileSync(genpath+"\\src\\main\\resources\\data\\minecraft\\tags\\blocks\\mineable\\"+data.match_tools+".json", "utf8");
+    const text=fs.readFileSync(genpath+"/src/main/resources/data/minecraft/tags/blocks/mineable/"+data.match_tools+".json", "utf8");
     const obj=JSON.parse(text);
     obj.values.push(`${data.projectname}:${data.block}`);
     fs.writeFileSync(
-    genpath+"\\src\\main\\resources\\data\\minecraft\\tags\\blocks\\mineable\\"+data.match_tools+".json",
+    genpath+"/src/main/resources/data/minecraft/tags/blocks/mineable/"+data.match_tools+".json",
     JSON.stringify(obj, null, 2)
     );
     console.log(data.projectname+":ブロック"+data.block+"が生成されました");
